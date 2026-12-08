@@ -26,6 +26,13 @@ def normalize_name(name: str) -> str:
     'alt sgpt'
     """
     s = name.lower().replace("&", " and ")
+    # Collapse dotted single-letter abbreviations (e.g. "S.G.O.T." -> "sgot")
+    # without touching single-letter prefixes like "S. Creatinine" or decimals.
+    s = re.sub(
+        r"(?<![a-z0-9])(?:[a-z]\.)+[a-z]\.?(?![a-z0-9])",
+        lambda m: m.group(0).replace(".", ""),
+        s,
+    )
     s = re.sub(r"[^a-z0-9]+", " ", s)
     return " ".join(s.split())
 

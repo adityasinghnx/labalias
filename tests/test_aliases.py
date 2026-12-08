@@ -49,7 +49,7 @@ def test_every_ambiguous_name_needs_review_and_has_no_code(alias: str) -> None:
         ("HbA1c", "4548-4"),
         ("SGPT", "1742-6"),
         ("ALT (SGPT)", "1742-6"),
-        ("S.G.O.T.", None),  # dotted abbreviations are not guessed
+        ("S.G.O.T.", "1920-8"),
         ("SGOT", "1920-8"),
         ("Total Leucocyte Count (TLC)", "26464-8"),
         ("TLC", "26464-8"),
@@ -103,3 +103,24 @@ def test_result_carries_long_common_name() -> None:
     assert r.loinc_long_common_name == (
         "Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma"
     )
+
+
+def test_dotted_abbreviations_collapse_and_match() -> None:
+    sgot = normalize("S.G.O.T.")
+    assert sgot.matched is True
+    assert sgot.loinc_code == "1920-8"
+    assert sgot.needs_review is False
+
+    sgpt = normalize("S.G.P.T.")
+    assert sgpt.matched is True
+    assert sgpt.loinc_code == "1742-6"
+    assert sgpt.needs_review is False
+
+
+def test_dotted_abbreviations_do_not_break_prefixes_or_false_match() -> None:
+    assert normalize("S. Creatinine").loinc_code == "2160-0"
+
+    unknown = normalize("X.Y.Z.")
+    assert unknown.matched is False
+    assert unknown.needs_review is True
+
